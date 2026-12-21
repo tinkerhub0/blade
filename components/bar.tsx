@@ -53,7 +53,7 @@ export function LabelledBudgetBar({ spent, held, free }: Budget) {
       <BudgetBar size="lg" spent={spent} held={held} free={free} />
       <dl className="mt-3 flex gap-1">
         {parts.map((part) => (
-          <div key={part.label} className="min-w-max basis-0" style={{ flexGrow: part.value }}>
+          <div key={part.label} className="min-w-max basis-0 max-[374px]:min-w-min" style={{ flexGrow: part.value }}>
             {/* Padding goes in here because on the flex item it would throw off the widths. */}
             <div className="flex flex-col-reverse pr-3 pl-1">
               <dt className="mt-[3px] text-[13px] leading-5 text-muted sm:text-[15px]">{part.label}</dt>
