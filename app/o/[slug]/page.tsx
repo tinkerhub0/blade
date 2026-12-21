@@ -27,13 +27,17 @@ export default async function OverviewPage({ params }: PageProps<"/o/[slug]">) {
             {org.visibility === "public" ? "Public org" : "Invite only"}
           </span>
         </div>
-        <div className="flex flex-wrap gap-[10px]">
+        <div className="flex gap-[10px] max-sm:w-full">
           {org.visibility === "public" && (
-            <CopyButton path={`/d/${org.slug}`} done="Link copied" className={`${outline} ${compact} min-w-[188px]`}>
+            <CopyButton
+              path={`/d/${org.slug}`}
+              done="Link copied"
+              className={`${outline} ${compact} max-sm:flex-[1.3] max-sm:px-2 sm:min-w-[188px]`}
+            >
               Share donation page
             </CopyButton>
           )}
-          <Link href={`/o/${org.slug}/upload`} className={`${primary} ${compact} font-bold`}>
+          <Link href={`/o/${org.slug}/upload`} className={`${primary} ${compact} font-bold max-sm:flex-1 max-sm:px-2`}>
             Upload receipt
           </Link>
         </div>
@@ -67,7 +71,7 @@ export default async function OverviewPage({ params }: PageProps<"/o/[slug]">) {
               ? `Anyone can see entries. ${org.members === 1 ? "Only you" : `The ${org.members} members`} can open receipts`
               : org.members === 1
                 ? "Everyone who joins can see every entry and receipt"
-                : `All ${org.members} members can see every entry and receipt`}
+                : `${org.members === 2 ? "Both" : `All ${org.members}`} members can see every entry and receipt`}
           </p>
         </div>
         <div className="mt-[15px]">

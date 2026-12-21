@@ -29,11 +29,14 @@ export function useForm(action: FormAction, onOk?: () => void) {
   return { state, pending, onSubmit };
 }
 
+/** Messages come from the server and the database, where apostrophes are typed straight. */
+const curly = (text: string) => text.replaceAll("'", "’");
+
 export function FormMessage({ state, className = "" }: { state: FormState; className?: string }) {
   return (
     <div aria-live="polite" className={state.error || state.notice ? className : ""}>
-      {state.error && <p className="text-[15px] leading-snug font-medium text-crimson-dark">{state.error}</p>}
-      {state.notice && <p className="text-[15px] leading-snug font-medium text-green">{state.notice}</p>}
+      {state.error && <p className="text-[15px] leading-snug font-medium text-crimson-dark">{curly(state.error)}</p>}
+      {state.notice && <p className="text-[15px] leading-snug font-medium text-green">{curly(state.notice)}</p>}
     </div>
   );
 }

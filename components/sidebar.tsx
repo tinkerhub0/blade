@@ -22,6 +22,13 @@ export function Sidebar({
   const path = usePathname();
   const overview = links[0].href;
   const isUpload = path.endsWith("/upload");
+  const nav = useRef<HTMLElement>(null);
+
+  // On phones the links scroll sideways, so bring the current one into view.
+  useEffect(() => {
+    const active = nav.current?.querySelector<HTMLElement>("[aria-current]");
+    if (active) nav.current!.scrollLeft = active.offsetLeft - nav.current!.offsetLeft - 60;
+  }, [path]);
 
   return (
     <aside
@@ -42,6 +49,7 @@ export function Sidebar({
       <OrgSwitcher org={org} orgs={orgs} path={path} />
 
       <nav
+        ref={nav}
         aria-label={org.name}
         className="-mx-5 mt-3 flex gap-1 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-6 lg:flex-col lg:overflow-visible lg:px-0"
       >

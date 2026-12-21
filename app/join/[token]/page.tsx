@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { count } from "@/lib/text";
 import { JoinButton } from "./join-button";
 
-export const metadata: Metadata = { title: "You're invited", robots: { index: false } };
+export const metadata: Metadata = { title: "You’re invited", robots: { index: false } };
 
 export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
   const { token } = await params;
