@@ -211,6 +211,12 @@ export function readSent(state: State): SentPayout[] {
 /** What a form gets back when it worked. */
 export const saved = () => ({ ok: Date.now() });
 
+/** The demo as it was at the start, with dates counted from now. */
+export const restart = () => start(Date.now());
+
+/** Milliseconds since the page opened, for telling a double press from two presses. */
+export const clock = () => performance.now();
+
 const now = () => new Date().toISOString();
 const newId = () => crypto.randomUUID();
 const did = (state: State, task: Task) => (state.done.includes(task) ? state.done : [...state.done, task]);

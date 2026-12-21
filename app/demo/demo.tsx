@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useState } from "react";
+import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import type { DonationState } from "@/app/d/[slug]/actions";
 import { Avatar, OrgTile } from "@/components/avatar";
 import type { FormAction, FormState } from "@/components/form";
@@ -56,6 +56,18 @@ export function DemoFrame({ now, children }: { now: number; children: React.Reac
   );
   /** Goes up when the demo starts over, so half-filled forms are cleared too. */
   const [round, setRound] = useState(0);
+  /** True while the next page loads, which can take seconds on a slow phone. It fades the page. */
+  const [moving, startMoving] = useTransition();
+  /**
+   * Where that page is. It's set the moment someone presses, so a second press can't slip in
+   * before React has caught up, and switching person while it loads isn't undone when it arrives.
+   */
+  const heading = useRef<string | null>(null);
+  useEffect(() => {
+    heading.current = null;
+  }, [path]);
+  /** When the last receipt was decided. The next one shows at once, so a double press would decide it too. */
+  const decided = useRef(0);
 
   const viewer = whoSees(path, picked);
   const me = viewer === "visitor" ? null : viewer;
@@ -67,33 +79,48 @@ export function DemoFrame({ now, children }: { now: number; children: React.Reac
     return data.saved();
   }
 
+  /** A newer page replaces one still loading, so the last place asked for is where you end up. */
+  function go(href: string) {
+    // The page already shown has the new state; loading it again would only make people wait.
+    if (href === path) return;
+    const to = href.split("?")[0];
+    if (to !== path) heading.current = to;
+    startMoving(() => router.push(href));
+  }
+
   function become(next: Viewer, href?: string) {
     setPicked(next);
-    const fits = path !== DONATE && whoSees(path, next) === next;
-    if (href) router.push(href);
-    else if (next === "visitor") router.push(DONATE);
-    else if (!fits) router.push(BASE);
+    const where = heading.current ?? path;
+    const fits = where !== DONATE && whoSees(where, next) === next;
+    if (href) go(href);
+    else if (next === "visitor") go(DONATE);
+    else if (!fits) go(BASE);
   }
 
   function startOver() {
-    setState(data.start(Date.now()));
+    setState(data.restart());
     setPicked("anjali");
     setRound(round + 1);
-    router.push(BASE);
+    go(BASE);
   }
 
   const demo: Demo = {
     state,
     org,
     me,
-    async review(_, form) {
+    async review(prev, form) {
+      // Presses while the queue loads, or a double press, would decide the next receipt as well.
+      const at = data.clock();
+      if (heading.current || at - decided.current < 500) return prev;
       const id = text(form, "receipt");
       const result = change(
         form.get("decision") === "send_back"
           ? data.sendBack(state, id, text(form, "note"))
           : data.approve(state, id),
       );
-      if (!result.error) router.push(`${BASE}/receipts`);
+      if (result.error) return result;
+      decided.current = at;
+      go(`${BASE}/receipts`);
       return result;
     },
     async pay(_, form) {
@@ -115,10 +142,12 @@ export function DemoFrame({ now, children }: { now: number; children: React.Reac
       return { ...change(next), pay: { amount, owner: org.owner_name, reference, upiId: "", link: "", qr: "" } };
     },
     send(sending) {
+      // Pressing send again while the receipt opens would send it twice.
+      if (heading.current) return;
       const sent = data.sendReceipt(state, me!, sending);
       if (typeof sent === "string") return sent;
       setState(sent.state);
-      router.push(`${BASE}/receipts/${sent.id}`);
+      go(`${BASE}/receipts/${sent.id}`);
     },
   };
 
@@ -157,7 +186,12 @@ export function DemoFrame({ now, children }: { now: number; children: React.Reac
       </header>
 
       {/* The room at the bottom of each page is for the next step, which floats over it. */}
-      <div key={round}>
+      {/* Fades only if the next page takes more than a moment, so fast connections see nothing. */}
+      <div
+        key={round}
+        aria-busy={moving}
+        className={moving ? "cursor-progress opacity-60 transition-opacity delay-150 duration-200" : undefined}
+      >
         {path === DONATE ? (
           <div className="pb-24">{children}</div>
         ) : (
