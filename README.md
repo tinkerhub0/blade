@@ -8,7 +8,7 @@ Blade keeps the record. It never moves money: owners pay from their own UPI or b
 
 ## Run it on your computer
 
-You need Node 22 or newer and Docker Desktop.
+You need Node 22.19 or newer and Docker Desktop.
 
 ```bash
 npm install
@@ -40,10 +40,18 @@ Emails sent locally show up at http://127.0.0.1:55324. Email confirmation is off
    npx supabase db push
    ```
 
-3. In the Supabase dashboard, under **Authentication > URL Configuration**, set **Site URL** to your site, and add `https://your-site.com/**` to **Redirect URLs**.
+3. In the Supabase dashboard, under **Authentication > URL Configuration**, set **Site URL** to `https://blade.curiousengine.org` (no slash at the end), and add `https://blade.curiousengine.org/**` to **Redirect URLs**.
 4. Under **Authentication > Email Templates**, paste `supabase/templates/confirmation.html` into **Confirm signup** and `supabase/templates/recovery.html` into **Reset password**. Without this, those links only work in the browser that asked for them.
 5. Set up your own SMTP server under **Authentication > Emails**. Supabase's built-in one is for testing and only sends a few emails an hour.
-6. Deploy the Next.js app anywhere that runs Node, such as Vercel, with the two variables from `.env.example`.
+6. Copy `.env.example` to `.env.production.local` and fill in the hosted project's URL and publishable key. Production builds use this file instead of `.env.local`.
+7. Publish to Cloudflare. The address is set in `wrangler.jsonc`.
+
+   ```bash
+   npx wrangler login
+   npm run deploy
+   ```
+
+`npm run preview` runs the same build on Cloudflare's runtime on your computer first.
 
 Don't run the seed script against a live project. It refuses anything that isn't local.
 

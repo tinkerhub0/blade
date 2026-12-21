@@ -1,9 +1,8 @@
-<!-- RedirectTo already ends in ?next=..., so the token is added with an ampersand. -->
 <div style="font-family: Arial, sans-serif; color: #1d1b2e; max-width: 440px; margin: 0 auto; padding: 32px 24px">
   <h1 style="font-size: 26px; line-height: 1.2; margin: 0 0 12px">Pick a new password</h1>
   <p style="font-size: 16px; line-height: 1.5; margin: 0 0 24px">This link signs you in to Blade so you can set a new password. It works once, for an hour.</p>
   <a
-    href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery"
+    href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next={{ .RedirectTo }}"
     style="display: inline-block; background: #c4224a; color: #ffffff; font-size: 16px; font-weight: bold; text-decoration: none; padding: 14px 24px; border-radius: 12px"
     >Pick a new password</a
   >
