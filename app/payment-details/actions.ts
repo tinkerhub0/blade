@@ -5,13 +5,14 @@ import type { FormState } from "@/components/form";
 import { explain } from "@/lib/errors";
 import { getUserId } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/text";
+import { safeNext, withNext } from "@/lib/text";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
 export async function savePaymentDetails(_: FormState, form: FormData): Promise<FormState> {
+  const next = safeNext(form.get("next"));
   const userId = await getUserId();
-  if (!userId) redirect("/login");
+  if (!userId) redirect(withNext("/login", withNext("/payment-details", next)));
 
   const name = text(form, "name").replace(/\s+/g, " ");
   if (!name) return { error: "Add your name, so people know whose receipts they're looking at." };
@@ -48,5 +49,5 @@ export async function savePaymentDetails(_: FormState, form: FormData): Promise<
     if (saved.error) return { error: explain(saved.error) };
   }
 
-  redirect(safeNext(form.get("next")));
+  redirect(next);
 }

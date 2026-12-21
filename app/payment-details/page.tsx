@@ -5,7 +5,7 @@ import { signOut } from "@/app/login/actions";
 import { Logo } from "@/components/logo";
 import { getProfile, getUserId } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/text";
+import { safeNext, withNext } from "@/lib/text";
 import { DetailsForm } from "./details-form";
 
 export const metadata: Metadata = { title: "Payment details" };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Payment details" };
 export default async function PaymentDetailsPage({ searchParams }: PageProps<"/payment-details">) {
   const next = safeNext((await searchParams).next);
   const userId = await getUserId();
-  if (!userId) redirect(`/login?next=${encodeURIComponent("/payment-details")}`);
+  if (!userId) redirect(withNext("/login", withNext("/payment-details", next)));
 
   const supabase = await createClient();
   const [profile, details] = await Promise.all([

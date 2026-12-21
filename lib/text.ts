@@ -32,8 +32,11 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n ===
 export const list = (items: string[]) =>
   new Intl.ListFormat("en-GB", { style: "long", type: "conjunction" }).format(items);
 
-/** Only follow redirects that stay on this site. */
+/** Only follow redirects that stay on this site. Anything but plain ASCII would break the Location header. */
 export function safeNext(value: unknown, fallback = "/dashboard") {
   const next = typeof value === "string" ? value : "";
-  return /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : fallback;
+  return /^\/(?!\/)[!-[\]-~]*$/.test(next) ? next : fallback;
 }
+
+/** A page that sends people on to `next` when they're done there. */
+export const withNext = (path: string, next: string) => `${path}?next=${encodeURIComponent(next)}`;
