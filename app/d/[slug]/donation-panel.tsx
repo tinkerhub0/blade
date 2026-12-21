@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useState, type SubmitEvent } from "react";
 import { Bar } from "@/components/bar";
 import { CopyButton } from "@/components/copy-button";
-import { FormMessage } from "@/components/form";
+import { FormMessage, keepPage } from "@/components/form";
 import { boxedMoney, MoneyInput } from "@/components/money-input";
 import { dark, input, label, outlineStrong } from "@/components/ui";
 import { groupDigits, parseRupees, rupees } from "@/lib/money";
@@ -32,7 +32,8 @@ export function DonationPanel({
   donors: number;
 }) {
   const [amount, setAmount] = useState(takesUpi ? "500" : "");
-  const [state, dispatch, pending] = useActionState<DonationState, FormData>(donate, {});
+  const [sent, send] = useActionState<DonationState, FormData>(donate, {});
+  const [state, dispatch, pending] = useActionState<DonationState, FormData>(keepPage(donate), sent);
   const [again, setAgain] = useState<number>();
   const paise = parseRupees(amount) ?? 0;
   const pay = state.pay && state.ok !== again ? state.pay : null;
@@ -93,7 +94,7 @@ export function DonationPanel({
         ) : pay ? (
           <PayNow pay={pay} onAgain={() => setAgain(state.ok)} />
         ) : (
-          <form action={dispatch} onSubmit={submit}>
+          <form action={send} onSubmit={submit}>
             <input type="hidden" name="slug" value={slug} />
             <div role="group" aria-label="Pick an amount" className="grid grid-cols-4 gap-2">
               {presets.map((preset) => {
