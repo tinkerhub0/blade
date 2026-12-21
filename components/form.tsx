@@ -1,0 +1,39 @@
+"use client";
+
+import { startTransition, useActionState, useEffect, useRef, type SubmitEvent } from "react";
+
+export type FormState = { error?: string; notice?: string; ok?: number };
+export type FormAction = (state: FormState, data: FormData) => Promise<FormState>;
+
+/**
+ * Runs a server action from a form without React clearing the fields afterwards,
+ * so nothing people typed is lost when the server says no.
+ */
+export function useForm(action: FormAction, onOk?: () => void) {
+  const [state, dispatch, pending] = useActionState(action, {});
+  const done = useRef(onOk);
+  useEffect(() => {
+    done.current = onOk;
+  });
+  useEffect(() => {
+    if (state.ok) done.current?.();
+  }, [state.ok]);
+
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    startTransition(() => dispatch(data));
+  }
+
+  return { state, pending, onSubmit };
+}
+
+export function FormMessage({ state, className = "" }: { state: FormState; className?: string }) {
+  return (
+    <div aria-live="polite" className={state.error || state.notice ? className : ""}>
+      {state.error && <p className="text-[15px] leading-snug font-medium text-crimson-dark">{state.error}</p>}
+      {state.notice && <p className="text-[15px] leading-snug font-medium text-green">{state.notice}</p>}
+    </div>
+  );
+}
