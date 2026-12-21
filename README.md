@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Blade
 
-## Getting Started
+Shared budgets for events and small groups. Set a budget, let people upload receipts, approve them, and pay people back.
 
-First, run the development server:
+Built with Next.js and Supabase (Auth, Postgres, Storage).
+
+Blade keeps the record. It never moves money: owners pay from their own UPI or bank app and mark it paid, and donations count once the owner confirms they arrived.
+
+## Run it on your computer
+
+You need Node 22 or newer and Docker Desktop.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start            # prints the local URL and publishable key
+cp .env.example .env.local    # paste those two values in
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To fill it with example people and orgs:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx playwright install chromium   # first time only, it draws the sample receipts
+npx supabase db reset
+npm run seed
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then sign in as `anjali@example.com` (owner) or `dev@example.com` (member). The password is `blade-demo`.
 
-## Learn More
+Emails sent locally show up at http://127.0.0.1:55324. Email confirmation is off locally; turn it on with `auth.email.enable_confirmations` in `supabase/config.jsonc`.
 
-To learn more about Next.js, take a look at the following resources:
+## Put it online
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a project at [supabase.com](https://supabase.com).
+2. Create the tables, access rules and receipt storage:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push
+   ```
 
-## Deploy on Vercel
+3. In the Supabase dashboard, under **Authentication > URL Configuration**, set **Site URL** to your site, and add `https://your-site.com/**` to **Redirect URLs**.
+4. Under **Authentication > Email Templates**, paste `supabase/templates/confirmation.html` into **Confirm signup** and `supabase/templates/recovery.html` into **Reset password**. Without this, those links only work in the browser that asked for them.
+5. Set up your own SMTP server under **Authentication > Emails**. Supabase's built-in one is for testing and only sends a few emails an hour.
+6. Deploy the Next.js app anywhere that runs Node, such as Vercel, with the two variables from `.env.example`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Don't run the seed script against a live project. It refuses anything that isn't local.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Who can see what
+
+| | Owner | Member | Anyone, public org | Anyone, invite-only org |
+|---|---|---|---|---|
+| Budget and transactions | Yes | Yes | Yes | No |
+| Receipt files | Yes | Yes | No | No |
+| Receipts that were sent back | Yes | Yes | No | No |
+| Members' payment details | Yes | Only their own | No | No |
+| Owner's UPI ID | Yes | No | Only when donating | No |
+| Donations waiting to be confirmed | Yes | No | No | No |
+
+These rules live in the database (`supabase/migrations`), so they hold even if someone skips the website and calls the API directly.
+
+## Where things are
+
+- `supabase/migrations`: tables, access rules, and every function that changes money or membership
+- `app/o/[slug]`: an org's pages (overview, review, payouts, members, upload)
+- `app/d/[slug]`: the public page, with donations and transactions
+- `lib/data.ts`: everything the pages read
+- `lib/money.ts`: amounts are stored in paise, and this is where they become rupees
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
