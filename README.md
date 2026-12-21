@@ -41,8 +41,8 @@ Emails sent locally show up at http://127.0.0.1:55324. Email confirmation is off
    ```
 
 3. In the Supabase dashboard, under **Authentication > URL Configuration**, set **Site URL** to `https://blade.curiousengine.org` (no slash at the end), and add `https://blade.curiousengine.org/**` to **Redirect URLs**.
-4. Under **Authentication > Email Templates**, paste `supabase/templates/confirmation.html` into **Confirm signup** and `supabase/templates/recovery.html` into **Reset password**. Without this, those links only work in the browser that asked for them.
-5. Set up your own SMTP server under **Authentication > Emails**. Supabase's built-in one is for testing and only sends a few emails an hour.
+4. Connect your own email service (SMTP) under **Authentication > Emails**. Supabase's built-in one only delivers to members of your Supabase team, so nobody else could confirm an account or reset a password.
+5. Under **Authentication > Email Templates**, paste `supabase/templates/confirmation.html` into **Confirm signup** and `supabase/templates/recovery.html` into **Reset password**. Without this, those links only work in the browser that asked for them. Free projects can only change these once SMTP is connected.
 6. Copy `.env.example` to `.env.production.local` and fill in the hosted project's URL and publishable key. Production builds use this file instead of `.env.local`.
 7. Publish to Cloudflare. The address is set in `wrangler.jsonc`.
 
