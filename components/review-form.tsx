@@ -2,7 +2,7 @@
 
 import { reviewReceipt } from "@/app/o/actions";
 import { rupees } from "@/lib/money";
-import { FormMessage, useForm } from "./form";
+import { FormMessage, useForm, type FormAction } from "./form";
 import { inputForm, outlineStrong, primary } from "./ui";
 
 export function ReviewForm({
@@ -10,14 +10,16 @@ export function ReviewForm({
   receiptId,
   person,
   amount,
+  action = reviewReceipt,
 }: {
   slug: string;
   receiptId: string;
   /** First name of whoever sent it, or null when it's your own. */
   person: string | null;
   amount: number;
+  action?: FormAction;
 }) {
-  const { state, pending, form } = useForm(reviewReceipt);
+  const { state, pending, form } = useForm(action);
   return (
     <form {...form} className="mt-[21px]">
       <input type="hidden" name="slug" value={slug} />

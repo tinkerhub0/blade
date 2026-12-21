@@ -43,8 +43,8 @@ function Amount({ entry }: { entry: LedgerEntry }) {
   return <span className="font-semibold">−{rupees(entry.amount)}</span>;
 }
 
-/** On phones each entry folds into two lines; from `sm` up it's the full table. */
-export function Ledger({ entries, slug }: { entries: LedgerEntry[]; slug: string }) {
+/** `base` is the org's address, like /o/monsoon-hack. On phones each entry folds into two lines; from `sm` up it's the full table. */
+export function Ledger({ entries, base }: { entries: LedgerEntry[]; base: string }) {
   const cell = "sm:border-t sm:border-[#e8e8ee] sm:px-4 sm:py-0";
   return (
     <div role="region" aria-label="Transactions" className="overflow-hidden rounded-[16px] border border-line bg-white">
@@ -85,7 +85,7 @@ export function Ledger({ entries, slug }: { entries: LedgerEntry[]; slug: string
                     {entry.receipt_id && (
                       <>
                         {" · "}
-                        <Link href={`/o/${slug}/receipts/${entry.receipt_id}`} className="link">
+                        <Link href={`${base}/receipts/${entry.receipt_id}`} className="link">
                           Receipt
                         </Link>
                       </>

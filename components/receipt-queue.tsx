@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Receipt } from "@/lib/data";
 import { rupees } from "@/lib/money";
 
-export function ReceiptQueue({ slug, receipts, current }: { slug: string; receipts: Receipt[]; current: string }) {
+export function ReceiptQueue({ base, receipts, current }: { base: string; receipts: Receipt[]; current: string }) {
   return (
     <ul className="mt-[27px] flex gap-[10px] overflow-x-auto pb-px">
       {receipts.map((receipt) => {
@@ -10,7 +10,7 @@ export function ReceiptQueue({ slug, receipts, current }: { slug: string; receip
         return (
           <li key={receipt.id} className="shrink-0">
             <Link
-              href={`/o/${slug}/receipts/${receipt.id}`}
+              href={`${base}/receipts/${receipt.id}`}
               aria-current={active ? "true" : undefined}
               className={`block rounded-[14px] border px-[18px] py-[9px] ${
                 active ? "border-ink bg-ink text-white" : "border-outline bg-white hover:border-field"

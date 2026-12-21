@@ -3,30 +3,32 @@
 import Link from "next/link";
 import { markPaid } from "@/app/o/actions";
 import { CopyButton } from "@/components/copy-button";
-import { FormMessage, useForm } from "@/components/form";
+import { FormMessage, useForm, type FormAction } from "@/components/form";
 import { inputForm, outlineStrong, primary } from "@/components/ui";
 import { rupees } from "@/lib/money";
 import type { Database } from "@/lib/supabase/database.types";
 import { firstName, shortDate } from "@/lib/text";
 
-type Details = Database["public"]["Tables"]["payment_details"]["Row"];
+export type Details = Database["public"]["Tables"]["payment_details"]["Row"];
 
 export function PayoutCard({
-  slug,
+  base,
   orgId,
   name,
   total,
   receipts,
   details,
+  action = markPaid,
 }: {
-  slug: string;
+  base: string;
   orgId: string;
   name: string;
   total: number;
   receipts: { id: string; title: string; owed: number; approved: string }[];
   details: Details | null;
+  action?: FormAction;
 }) {
-  const { state, pending, form } = useForm(markPaid);
+  const { state, pending, form } = useForm(action);
   const upi = details?.method === "upi";
 
   return (
@@ -47,7 +49,7 @@ export function PayoutCard({
                 </span>
                 <span className="block text-[15px] leading-[22px] text-muted">Approved {shortDate(receipt.approved)}</span>
               </span>
-              <Link href={`/o/${slug}/receipts/${receipt.id}`} className="link shrink-0 text-[16px] font-medium">
+              <Link href={`${base}/receipts/${receipt.id}`} className="link shrink-0 text-[16px] font-medium">
                 See receipt
               </Link>
             </li>

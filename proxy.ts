@@ -16,6 +16,9 @@ export async function proxy(request: NextRequest) {
   const secure = httpsUrl(request);
   if (secure) return NextResponse.redirect(secure, 308);
 
+  // The demo has no accounts and no database, so it never talks to Supabase.
+  if (/^\/demo(\/|$)/.test(request.nextUrl.pathname)) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -1,12 +1,12 @@
 "use client";
 
 import { answerDonation } from "@/app/o/actions";
-import { FormMessage, useForm } from "@/components/form";
+import { FormMessage, useForm, type FormAction } from "@/components/form";
 import { outlineStrong, primary } from "@/components/ui";
 import { rupees } from "@/lib/money";
 import { shortDate } from "@/lib/text";
 
-type Donation = {
+export type Donation = {
   id: string;
   amount: number;
   donor_name: string | null;
@@ -15,7 +15,13 @@ type Donation = {
   created_at: string;
 };
 
-export function DonationsToConfirm({ donations }: { donations: Donation[] }) {
+export function DonationsToConfirm({
+  donations,
+  action = answerDonation,
+}: {
+  donations: Donation[];
+  action?: FormAction;
+}) {
   return (
     <section className="mt-4 rounded-[16px] border border-line bg-white">
       <div className="px-5 pt-4 pb-3">
@@ -26,15 +32,15 @@ export function DonationsToConfirm({ donations }: { donations: Donation[] }) {
       </div>
       <ul>
         {donations.map((donation) => (
-          <DonationRow key={donation.id} donation={donation} />
+          <DonationRow key={donation.id} donation={donation} action={action} />
         ))}
       </ul>
     </section>
   );
 }
 
-function DonationRow({ donation }: { donation: Donation }) {
-  const { state, pending, form } = useForm(answerDonation);
+function DonationRow({ donation, action }: { donation: Donation; action: FormAction }) {
+  const { state, pending, form } = useForm(action);
   const button = "h-10 rounded-[10px] px-4 text-[15px]";
   return (
     <li className="border-t border-line px-5 py-3">

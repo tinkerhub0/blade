@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { raiseBudget } from "@/app/o/actions";
-import { FormMessage, useForm } from "@/components/form";
+import { FormMessage, useForm, type FormAction } from "@/components/form";
 import { MoneyInput } from "@/components/money-input";
 import { outlineStrong, primary } from "@/components/ui";
 
-export function RaiseBudget({ orgId }: { orgId: string }) {
+export function RaiseBudget({ orgId, action = raiseBudget }: { orgId: string; action?: FormAction }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
-  const { state, pending, form } = useForm(raiseBudget, () => {
+  const { state, pending, form } = useForm(action, () => {
     setOpen(false);
     setAmount("");
   });

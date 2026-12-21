@@ -19,7 +19,7 @@ export default async function ReceiptPage({ params }: PageProps<"/o/[slug]/recei
         {reviewing ? "Review receipts" : "Receipt"}
       </h1>
       {reviewing && (
-        <ReceiptQueue slug={org.slug} receipts={await getPendingReceipts(org.id)} current={receipt.id} />
+        <ReceiptQueue base={`/o/${org.slug}`} receipts={await getPendingReceipts(org.id)} current={receipt.id} />
       )}
       <ReceiptReview org={org} receipt={receipt} userId={profile.id} />
     </>

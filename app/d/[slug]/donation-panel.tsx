@@ -21,6 +21,8 @@ export function DonationPanel({
   setLabel,
   donated,
   donors,
+  action = donate,
+  Pay = PayNow,
 }: {
   slug: string;
   name: string;
@@ -30,10 +32,13 @@ export function DonationPanel({
   setLabel: string;
   donated: number;
   donors: number;
+  action?: (state: DonationState, form: FormData) => Promise<DonationState>;
+  /** What to show once the donation is recorded and there's money to send. */
+  Pay?: (props: PayProps) => React.ReactNode;
 }) {
   const [amount, setAmount] = useState(takesUpi ? "500" : "");
-  const [sent, send] = useActionState<DonationState, FormData>(donate, {});
-  const [state, dispatch, pending] = useActionState<DonationState, FormData>(keepPage(donate), sent);
+  const [sent, send] = useActionState<DonationState, FormData>(action, {});
+  const [state, dispatch, pending] = useActionState<DonationState, FormData>(keepPage(action), sent);
   const [again, setAgain] = useState<number>();
   const paise = parseRupees(amount) ?? 0;
   const pay = state.pay && state.ok !== again ? state.pay : null;
@@ -92,7 +97,7 @@ export function DonationPanel({
             </p>
           </div>
         ) : pay ? (
-          <PayNow pay={pay} onAgain={() => setAgain(state.ok)} />
+          <Pay pay={pay} onAgain={() => setAgain(state.ok)} />
         ) : (
           <form action={send} onSubmit={submit}>
             <input type="hidden" name="slug" value={slug} />
@@ -165,7 +170,9 @@ export function DonationPanel({
   );
 }
 
-function PayNow({ pay, onAgain }: { pay: NonNullable<DonationState["pay"]>; onAgain: () => void }) {
+export type PayProps = { pay: NonNullable<DonationState["pay"]>; onAgain: () => void };
+
+function PayNow({ pay, onAgain }: PayProps) {
   return (
     <div className="text-center" role="status">
       <h2 className="display text-[26px] leading-8">

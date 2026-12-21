@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Avatar, OrgTile } from "./avatar";
 import { Logo } from "./logo";
+import { SideNav, type NavLink } from "./side-nav";
 
 type OrgLink = { slug: string; name: string };
 
@@ -16,19 +17,11 @@ export function Sidebar({
 }: {
   org: OrgLink;
   orgs: OrgLink[];
-  links: { href: string; label: string; badge?: number }[];
+  links: NavLink[];
   person: { name: string; role: string };
 }) {
   const path = usePathname();
-  const overview = links[0].href;
   const isUpload = path.endsWith("/upload");
-  const nav = useRef<HTMLElement>(null);
-
-  // On phones the links scroll sideways, so bring the current one into view.
-  useEffect(() => {
-    const active = nav.current?.querySelector<HTMLElement>("[aria-current]");
-    if (active) nav.current!.scrollLeft = active.offsetLeft - nav.current!.offsetLeft - 60;
-  }, [path]);
 
   return (
     <aside
@@ -48,32 +41,7 @@ export function Sidebar({
 
       <OrgSwitcher org={org} orgs={orgs} path={path} />
 
-      <nav
-        ref={nav}
-        aria-label={org.name}
-        className="-mx-5 mt-3 flex gap-1 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-6 lg:flex-col lg:overflow-visible lg:px-0"
-      >
-        {links.map((link) => {
-          const active = link.href === overview ? path === overview : path.startsWith(link.href);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-[10px] px-3 text-[16px] whitespace-nowrap ${
-                active ? "bg-mist font-semibold" : "font-medium hover:bg-mist/50"
-              }`}
-            >
-              {link.label}
-              {!!link.badge && (
-                <span className="flex h-[22px] min-w-6 items-center justify-center rounded-full bg-crimson px-[7px] text-[13px] font-bold text-white lg:ml-auto">
-                  {link.badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+      <SideNav label={org.name} links={links} />
 
       <Link
         href="/payment-details"

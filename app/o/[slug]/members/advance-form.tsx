@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { giveAdvance } from "@/app/o/actions";
-import { FormMessage, useForm } from "@/components/form";
+import { FormMessage, useForm, type FormAction } from "@/components/form";
 import { card, inputForm, primary } from "@/components/ui";
 import { groupDigits, parseRupees, rupees } from "@/lib/money";
 
@@ -10,14 +10,16 @@ export function AdvanceForm({
   orgId,
   people,
   free,
+  action = giveAdvance,
 }: {
   orgId: string;
   people: { id: string; first: string; label: string }[];
   free: number;
+  action?: FormAction;
 }) {
   const [personId, setPersonId] = useState(people[0]?.id ?? "");
   const [amount, setAmount] = useState("");
-  const { state, pending, form } = useForm(giveAdvance, () => setAmount(""));
+  const { state, pending, form } = useForm(action, () => setAmount(""));
   const person = people.find((option) => option.id === personId) ?? people[0];
   const paise = parseRupees(amount) ?? 0;
 

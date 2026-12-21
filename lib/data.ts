@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { requireProfile } from "./session";
 import { createClient } from "./supabase/server";
+import { groupOwed } from "./tasks";
 import type { Database } from "./supabase/database.types";
 
 type Functions = Database["public"]["Functions"];
@@ -114,19 +115,7 @@ export const getOwed = cache(async (orgId: string) => {
     .order("decided_at");
   if (error) throw error;
 
-  const people = new Map<string, { userId: string; name: string; total: number; receipts: Receipt[] }>();
-  for (const receipt of data.map(withName)) {
-    const person = people.get(receipt.user_id) ?? {
-      userId: receipt.user_id,
-      name: receipt.name,
-      total: 0,
-      receipts: [],
-    };
-    person.total += receipt.owed;
-    person.receipts.push(receipt);
-    people.set(receipt.user_id, person);
-  }
-  return [...people.values()];
+  return groupOwed(data.map(withName));
 });
 
 /** A link to the file that stops working after an hour. Storage only signs it for members. */

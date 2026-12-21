@@ -74,6 +74,7 @@ These rules live in the database (`supabase/migrations`), so they hold even if s
 - `supabase/migrations`: tables, access rules, and every function that changes money or membership
 - `app/o/[slug]`: an org's pages (overview, review, payouts, members, upload)
 - `app/d/[slug]`: the public page, with donations and transactions
+- `app/demo`: a demo of the whole app with made-up data. It uses the same screens, but no account or database. Its money rules in `data.ts` copy the ones in `supabase/migrations`, so change both
 - `lib/data.ts`: everything the pages read
 - `lib/money.ts`: amounts are stored in paise, and this is where they become rupees
 
