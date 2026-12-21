@@ -7,7 +7,10 @@ import { enter } from "./actions";
 
 export function LoginForm({ next, problem }: { next: string; problem: boolean }) {
   const { state, pending, onSubmit } = useForm(enter);
-  const message = problem && !state.error && !state.notice ? { error: "That link has expired. Sign in, or ask for a new one." } : state;
+  const message =
+    problem && !state.error && !state.notice
+      ? { error: "That link is old or already used. Try signing in, or press “Forgot it?” for a new one." }
+      : state;
 
   return (
     <form onSubmit={onSubmit} className="mt-8">
