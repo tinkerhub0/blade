@@ -1,8 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Cloudflare answers plain http too, and nobody should type a password into that. */
+function httpsUrl(request: NextRequest) {
+  const scheme = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol;
+  const local = ["localhost", "127.0.0.1"].includes(request.nextUrl.hostname);
+  if (process.env.NODE_ENV !== "production" || local || !/^http:?$/.test(scheme)) return null;
+  const url = new URL(request.url);
+  url.protocol = "https:";
+  return url;
+}
+
 /** Keeps the Supabase session cookie fresh. Pages and the database decide who can see what. */
 export async function proxy(request: NextRequest) {
+  const secure = httpsUrl(request);
+  if (secure) return NextResponse.redirect(secure, 308);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
