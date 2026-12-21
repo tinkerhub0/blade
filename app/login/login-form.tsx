@@ -6,14 +6,14 @@ import { inputTall, label, outline, primary, wide } from "@/components/ui";
 import { enter } from "./actions";
 
 export function LoginForm({ next, problem }: { next: string; problem: boolean }) {
-  const { state, pending, onSubmit } = useForm(enter);
+  const { state, pending, form } = useForm(enter);
   const message =
     problem && !state.error && !state.notice
       ? { error: "That link is old or already used. Try signing in, or press “Forgot it?” for a new one." }
       : state;
 
   return (
-    <form onSubmit={onSubmit} className="mt-8">
+    <form {...form} className="mt-8">
       <input type="hidden" name="next" value={next} />
       <label htmlFor="email" className={label}>
         Email

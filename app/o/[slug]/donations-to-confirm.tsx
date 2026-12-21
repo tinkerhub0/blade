@@ -34,11 +34,11 @@ export function DonationsToConfirm({ donations }: { donations: Donation[] }) {
 }
 
 function DonationRow({ donation }: { donation: Donation }) {
-  const { state, pending, onSubmit } = useForm(answerDonation);
+  const { state, pending, form } = useForm(answerDonation);
   const button = "h-10 rounded-[10px] px-4 text-[15px]";
   return (
     <li className="border-t border-line px-5 py-3">
-      <form onSubmit={onSubmit} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <form {...form} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <input type="hidden" name="donation" value={donation.id} />
         <div className="min-w-0">
           <p className="text-[16px] leading-[22px] font-medium">

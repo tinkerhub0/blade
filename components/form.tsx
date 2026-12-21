@@ -7,7 +7,9 @@ export type FormAction = (state: FormState, data: FormData) => Promise<FormState
 
 /**
  * Runs a server action from a form without React clearing the fields afterwards,
- * so nothing people typed is lost when the server says no.
+ * so nothing people typed is lost when the server says no. Spread `form` onto the <form>:
+ * its `action` is what sends the form when the page's scripts are slow or blocked. Without it the
+ * browser would put every field, passwords included, in the address bar and send nothing.
  */
 export function useForm(action: FormAction, onOk?: () => void) {
   const [state, dispatch, pending] = useActionState(action, {});
@@ -26,7 +28,7 @@ export function useForm(action: FormAction, onOk?: () => void) {
     startTransition(() => dispatch(data));
   }
 
-  return { state, pending, onSubmit };
+  return { state, pending, form: { action: dispatch, onSubmit } };
 }
 
 /** Messages come from the server and the database, where apostrophes are typed straight. */

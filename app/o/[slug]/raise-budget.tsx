@@ -9,7 +9,7 @@ import { outlineStrong, primary } from "@/components/ui";
 export function RaiseBudget({ orgId }: { orgId: string }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
-  const { state, pending, onSubmit } = useForm(raiseBudget, () => {
+  const { state, pending, form } = useForm(raiseBudget, () => {
     setOpen(false);
     setAmount("");
   });
@@ -22,7 +22,7 @@ export function RaiseBudget({ orgId }: { orgId: string }) {
     );
   }
   return (
-    <form onSubmit={onSubmit} className="w-full self-center sm:ml-auto sm:w-auto">
+    <form {...form} className="w-full self-center sm:ml-auto sm:w-auto">
       <input type="hidden" name="org" value={orgId} />
       <label htmlFor="raise" className="block text-[15px] font-medium">
         Add to the budget

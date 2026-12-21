@@ -15,7 +15,7 @@ const choices = [
 ] as const;
 
 export function NewOrgForm() {
-  const { state, pending, onSubmit } = useForm(createOrg);
+  const { state, pending, form } = useForm(createOrg);
   const [name, setName] = useState("");
   const [budget, setBudget] = useState("");
   const [visibility, setVisibility] = useState<"invite" | "public">("public");
@@ -24,7 +24,7 @@ export function NewOrgForm() {
 
   return (
     <div className="mt-8 grid items-start gap-10 lg:mt-[27.5px] lg:grid-cols-2 lg:gap-[50px]">
-      <form onSubmit={onSubmit}>
+      <form {...form}>
         <label htmlFor="name" className={label}>
           Name
         </label>

@@ -17,7 +17,7 @@ export function AdvanceForm({
 }) {
   const [personId, setPersonId] = useState(people[0]?.id ?? "");
   const [amount, setAmount] = useState("");
-  const { state, pending, onSubmit } = useForm(giveAdvance, () => setAmount(""));
+  const { state, pending, form } = useForm(giveAdvance, () => setAmount(""));
   const person = people.find((option) => option.id === personId) ?? people[0];
   const paise = parseRupees(amount) ?? 0;
 
@@ -29,7 +29,7 @@ export function AdvanceForm({
           Once someone joins, you can send them money before they spend it.
         </p>
       ) : (
-        <form onSubmit={onSubmit} className="mt-[17px]">
+        <form {...form} className="mt-[17px]">
           <input type="hidden" name="org" value={orgId} />
           <div className="grid grid-cols-[211fr_191fr] gap-3">
             <div className="min-w-0">

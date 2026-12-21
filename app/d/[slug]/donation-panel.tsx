@@ -93,7 +93,7 @@ export function DonationPanel({
         ) : pay ? (
           <PayNow pay={pay} onAgain={() => setAgain(state.ok)} />
         ) : (
-          <form onSubmit={submit}>
+          <form action={dispatch} onSubmit={submit}>
             <input type="hidden" name="slug" value={slug} />
             <div role="group" aria-label="Pick an amount" className="grid grid-cols-4 gap-2">
               {presets.map((preset) => {

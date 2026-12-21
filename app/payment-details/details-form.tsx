@@ -10,13 +10,13 @@ import { savePaymentDetails } from "./actions";
 type Details = Database["public"]["Tables"]["payment_details"]["Row"];
 
 export function DetailsForm({ next, name, details }: { next: string; name: string; details: Details | null }) {
-  const { state, pending, onSubmit } = useForm(savePaymentDetails);
+  const { state, pending, form } = useForm(savePaymentDetails);
   const [method, setMethod] = useState<Details["method"]>(details?.method ?? "upi");
   const field = `${inputTall} mt-[6px] h-[52px]`;
 
   return (
     <form
-      onSubmit={onSubmit}
+      {...form}
       noValidate
       className="self-start rounded-[24px] border border-line bg-white p-6 sm:px-8 sm:pt-[31px] sm:pb-[36px]"
     >

@@ -26,7 +26,7 @@ export function PayoutCard({
   receipts: { id: string; title: string; owed: number; approved: string }[];
   details: Details | null;
 }) {
-  const { state, pending, onSubmit } = useForm(markPaid);
+  const { state, pending, form } = useForm(markPaid);
   const upi = details?.method === "upi";
 
   return (
@@ -55,7 +55,7 @@ export function PayoutCard({
         </ul>
       </div>
 
-      <form onSubmit={onSubmit}>
+      <form {...form}>
         <input type="hidden" name="org" value={orgId} />
         {receipts.map((receipt) => (
           <input key={receipt.id} type="hidden" name="receipt" value={receipt.id} />

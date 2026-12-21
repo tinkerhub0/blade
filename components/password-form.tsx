@@ -12,10 +12,10 @@ export function PasswordForm({
   field: "email" | "password";
   button: string;
 }) {
-  const { state, pending, onSubmit } = useForm(action);
+  const { state, pending, form } = useForm(action);
   const isEmail = field === "email";
   return (
-    <form onSubmit={onSubmit} className="mt-8">
+    <form {...form} className="mt-8">
       <label htmlFor={field} className={label}>
         {isEmail ? "Email" : "New password"}
       </label>

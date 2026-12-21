@@ -20,11 +20,11 @@ export function JoinRequests({ orgId, people }: { orgId: string; people: Person[
 }
 
 function Request({ orgId, person }: { orgId: string; person: Person }) {
-  const { state, pending, onSubmit } = useForm(answerJoinRequest);
+  const { state, pending, form } = useForm(answerJoinRequest);
   const button = "h-10 rounded-[10px] px-4 text-[15px]";
   return (
     <li className="border-t border-line py-3 first:border-t-0">
-      <form onSubmit={onSubmit} className="flex flex-wrap items-center justify-between gap-3">
+      <form {...form} className="flex flex-wrap items-center justify-between gap-3">
         <input type="hidden" name="org" value={orgId} />
         <input type="hidden" name="person" value={person.id} />
         <span className="text-[17px] font-medium break-words">{person.name}</span>

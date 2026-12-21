@@ -17,9 +17,9 @@ export function ReviewForm({
   person: string | null;
   amount: number;
 }) {
-  const { state, pending, onSubmit } = useForm(reviewReceipt);
+  const { state, pending, form } = useForm(reviewReceipt);
   return (
-    <form onSubmit={onSubmit} className="mt-[21px]">
+    <form {...form} className="mt-[21px]">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="receipt" value={receiptId} />
       <label htmlFor="note" className="block text-[16px] font-medium">
