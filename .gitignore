@@ -13,9 +13,13 @@
 # testing
 /coverage
 
-# next.js
+# sveltekit
+/.svelte-kit/
+vite.config.ts.timestamp-*
+
+# left by the Next.js version of Blade, safe to delete
 /.next/
-/out/
+/.open-next/
 
 # production
 /build
@@ -39,9 +43,8 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # cloudflare
-/.open-next/
 /.wrangler/
+/.cloudflare/
 .dev.vars*
