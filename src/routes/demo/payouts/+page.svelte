@@ -23,6 +23,7 @@
     <PayoutCard
       base={BASE}
       orgId=""
+      orgName={demo.org.name}
       name={person.name}
       total={person.total}
       receipts={person.receipts.map((receipt) => ({

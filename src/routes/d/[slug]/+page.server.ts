@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import QRCode from "qrcode";
 import { explain } from "#lib/errors.ts";
-import { parseRupees, rupees } from "#lib/money.ts";
+import { parseRupees, rupees, upiLink } from "#lib/money.ts";
 import { getLedger, getOrg } from "#lib/server/data.ts";
 import { answer, field, finish, refuse } from "#lib/server/forms.ts";
 import { requireProfile } from "#lib/server/session.ts";
@@ -41,10 +41,7 @@ export const actions: Actions = {
     if (error) return refuse(data, explain(error));
 
     const { upi_id: upiId, owner_name: owner, reference } = rows[0];
-    // UPI apps want %20 for spaces and a plain @, so URLSearchParams won't do.
-    const link =
-      `upi://pay?pa=${upiId}&pn=${encodeURIComponent(owner)}` +
-      `&am=${(amount / 100).toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Blade ${reference}`)}`;
+    const link = upiLink({ upiId, name: owner, amount, note: `Blade ${reference}` });
     // An SVG needs no canvas or image library, so it draws the same on any server.
     const svg = await QRCode.toString(link, { type: "svg", margin: 0, color: { dark: "#1d1b2e", light: "#ffffff" } });
     const qr = `data:image/svg+xml,${encodeURIComponent(svg)}`;

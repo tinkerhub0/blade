@@ -67,8 +67,9 @@
           { value: "bank", label: "Bank account" },
         ]}
       />
+      <p class="mt-2 text-[15px] leading-6 text-muted">Add one or both. Owners can pay you with either.</p>
 
-      <div hidden={method !== "upi"} class="mt-[23px]">
+      <div hidden={method !== "upi"} class="mt-[19px]">
         <label for="upi_id" class={label}>UPI ID</label>
         <input
           id="upi_id"
@@ -84,7 +85,7 @@
         <p class="mt-[5px] text-[15px] leading-6 text-muted">You’ll find it on your profile in any UPI app.</p>
       </div>
 
-      <div hidden={method !== "bank"} class="mt-[21px] space-y-4">
+      <div hidden={method !== "bank"} class="mt-[17px] space-y-4">
         <div>
           <label for="account_name" class={label}>Name on the account</label>
           <input id="account_name" name="account_name" value={details?.account_name ?? ""} class={field} />

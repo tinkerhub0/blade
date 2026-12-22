@@ -37,7 +37,10 @@ const upi = (user_id: string, upi_id: string): Details => ({
 export const paymentDetails: Record<string, Details> = {
   dev: upi("dev", "dev.thomas@example"),
   meera: upi("meera", "meera.pillai@example"),
-  fathima: upi("fathima", "fathima.k@example"),
+  fathima: {
+    ...upi("fathima", "fathima.k@example"),
+    account_name: "Fathima K", account_number: "5010023847716", ifsc: "DEMO0001284",
+  },
   rahul: {
     user_id: "rahul", method: "bank", upi_id: null, account_name: "Rahul Nair", account_number: "000012345678",
     ifsc: "DEMO0001234", updated_at: "",

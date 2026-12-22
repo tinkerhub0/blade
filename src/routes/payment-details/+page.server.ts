@@ -31,22 +31,26 @@ export const actions: Actions = {
     if (name.length > 60) return refuse(data, "Keep your name under 60 characters.");
 
     const later = data.get("intent") === "later";
-    const method = data.get("method") === "bank" ? ("bank" as const) : ("upi" as const);
-    const upi = { upi_id: field(data, "upi_id") };
+    // People can add a UPI ID, a bank account or both. Owners can pay with whichever is there.
+    const upiId = field(data, "upi_id");
     const bank = {
       account_name: field(data, "account_name"),
       account_number: field(data, "account_number").replace(/[\s-]/g, ""),
       ifsc: field(data, "ifsc").toUpperCase(),
     };
+    const hasBank = Object.values(bank).some(Boolean);
 
-    if (!later && method === "upi" && !/^[\w.-]{2,100}@[A-Za-z0-9.-]{2,64}$/.test(upi.upi_id)) {
-      return refuse(data, "That UPI ID doesn't look right. It should look like name@bank.");
-    }
-    if (!later && method === "bank") {
-      if (!bank.account_name) return refuse(data, "Add the name on the account.");
-      if (!/^\d{6,18}$/.test(bank.account_number)) return refuse(data, "Account numbers are 6 to 18 digits.");
-      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bank.ifsc)) {
-        return refuse(data, "That IFSC doesn't look right. It's 11 characters, like SBIN0001234.");
+    if (!later) {
+      if (!upiId && !hasBank) return refuse(data, "Add a UPI ID or a bank account, so you can be paid back.");
+      if (upiId && !/^[\w.-]{2,100}@[A-Za-z0-9.-]{2,64}$/.test(upiId)) {
+        return refuse(data, "That UPI ID doesn't look right. It should look like name@bank.");
+      }
+      if (hasBank) {
+        if (!bank.account_name) return refuse(data, "Add the name on the bank account.");
+        if (!/^\d{6,18}$/.test(bank.account_number)) return refuse(data, "Account numbers are 6 to 18 digits.");
+        if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(bank.ifsc)) {
+          return refuse(data, "That IFSC doesn't look right. It's 11 characters, like SBIN0001234.");
+        }
       }
     }
 
@@ -54,9 +58,17 @@ export const actions: Actions = {
     if (profile.error) return refuse(data, explain(profile.error));
 
     if (!later) {
-      const saved = await locals.supabase
-        .from("payment_details")
-        .upsert({ user_id: userId, method, ...(method === "upi" ? upi : bank), updated_at: new Date().toISOString() });
+      // `method` is the tab they saved from, as long as that one is filled in.
+      const method = (data.get("method") === "bank" && hasBank) || !upiId ? ("bank" as const) : ("upi" as const);
+      const saved = await locals.supabase.from("payment_details").upsert({
+        user_id: userId,
+        method,
+        upi_id: upiId || null,
+        account_name: hasBank ? bank.account_name : null,
+        account_number: hasBank ? bank.account_number : null,
+        ifsc: hasBank ? bank.ifsc : null,
+        updated_at: new Date().toISOString(),
+      });
       if (saved.error) return refuse(data, explain(saved.error));
     }
 

@@ -19,7 +19,7 @@
     </div>
   {/if}
   {#each data.people as person (person.userId + person.total)}
-    <PayoutCard base="/o/{data.org.slug}" orgId={data.org.id} {...person} />
+    <PayoutCard base="/o/{data.org.slug}" orgId={data.org.id} orgName={data.org.name} {...person} />
   {/each}
 </div>
 
