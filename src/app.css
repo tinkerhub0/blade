@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+/*
+ * Arial, resized to take the same room as each font, for while the fonts load and for
+ * characters they don't have, like → in Figtree and ₹ in DM Mono.
+ */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial");
+  ascent-override: 94.32%;
+  descent-override: 24.82%;
+  line-gap-override: 0%;
+  size-adjust: 100.72%;
+}
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  ascent-override: 88.21%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+  size-adjust: 105.43%;
+}
+@font-face {
+  font-family: "DM Mono Fallback";
+  src: local("Arial");
+  ascent-override: 73.71%;
+  descent-override: 23.03%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -27,9 +56,11 @@
   --color-gold: #ffc94a;
   --color-green: #0b664b;
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
-  --font-receipt: var(--font-dm-mono), ui-monospace, monospace;
+  /* Served from this site by the @fontsource packages imported in routes/+layout.svelte. */
+  --font-sans: "Figtree Variable", "Figtree Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback", "Figtree Variable", "Figtree Fallback", sans-serif;
+  --font-receipt: "DM Mono", "DM Mono Fallback", ui-monospace, monospace;
 
   /* Phones get one column; the desktop screens are drawn for 1280px. */
   --breakpoint-*: initial;
