@@ -2,7 +2,7 @@
 
 Shared budgets for events and small groups. Set a budget, let people upload receipts, approve them, and pay people back.
 
-Built with Next.js and Supabase (Auth, Postgres, Storage).
+Built with SvelteKit and Supabase (Auth, Postgres, Storage), and runs on Cloudflare Workers.
 
 Blade keeps the record. It never moves money: owners pay from their own UPI or bank app and mark it paid, and donations count once the owner confirms they arrived.
 
@@ -72,11 +72,12 @@ These rules live in the database (`supabase/migrations`), so they hold even if s
 ## Where things are
 
 - `supabase/migrations`: tables, access rules, and every function that changes money or membership
-- `app/o/[slug]`: an org's pages (overview, review, payouts, members, upload)
-- `app/d/[slug]`: the public page, with donations and transactions
-- `app/demo`: a demo of the whole app with made-up data. It uses the same screens, but no account or database. Its money rules in `data.ts` copy the ones in `supabase/migrations`, so change both
-- `lib/data.ts`: everything the pages read
-- `lib/money.ts`: amounts are stored in paise, and this is where they become rupees
+- `src/routes/o/[slug]`: an org's pages (overview, review, payouts, members, upload)
+- `src/routes/d/[slug]`: the public page, with donations and transactions
+- `src/routes/demo`: a demo of the whole app with made-up data. It uses the same screens, but no account or database. Its money rules in `src/lib/demo/data.ts` copy the ones in `supabase/migrations`, so change both
+- `src/lib/components`: the screens' parts, shared by the app and the demo
+- `src/lib/server/data.ts`: everything the pages read, and `src/lib/server/org-actions.ts`: everything an org's forms do
+- `src/lib/money.ts`: amounts are stored in paise, and this is where they become rupees
 
 ```bash
 npm run typecheck

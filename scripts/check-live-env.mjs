@@ -1,10 +1,10 @@
 /** Stops a deploy that would point the live site at the database on this computer. */
-import nextEnv from "@next/env";
+import { loadEnv } from "vite";
 
-nextEnv.loadEnvConfig(process.cwd());
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+// The same files, in the same order, that `vite build` reads.
+const url = loadEnv("production", process.cwd(), "").PUBLIC_SUPABASE_URL ?? "";
 if (!url.startsWith("https://") || url.includes("your-project")) {
-  console.error(`Not deploying: NEXT_PUBLIC_SUPABASE_URL is "${url}".`);
+  console.error(`Not deploying: PUBLIC_SUPABASE_URL is "${url}".`);
   console.error("Put your hosted project's URL and publishable key in .env.production.local first.");
   process.exit(1);
 }

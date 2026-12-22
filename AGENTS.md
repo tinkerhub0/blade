@@ -1,17 +1,18 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## This is SvelteKit 3, with Svelte 5 runes
 
-## This is NOT the Next.js you know
+It differs from SvelteKit 2 in ways that are easy to get wrong. Check `node_modules/@sveltejs/kit/types/index.d.ts` before relying on memory.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- Config is in `vite.config.ts` (`sveltekit({ ... })`). There is no `svelte.config.js`.
+- `$lib` is gone. Import from `#lib/...` (set in `package.json` `imports`), with the file extension: `#lib/money.ts`, `#lib/components/Bar.svelte`.
+- `$app/environment` is `$app/env`, and `$app/stores` is gone: use `$app/state`.
+- Environment variables are declared in `src/env.ts` and read from `$app/env/public`.
+- `invalidateAll` is `refreshAll`. `Handle` comes from `@sveltejs/kit/hooks`.
+- Anything under a `server` folder, such as `src/lib/server`, can only be imported by server code.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## How forms work here
 
-<!-- END:nextjs-agent-rules -->
+Every form uses the `Form` class in `src/lib/forms.svelte.ts`: it works without JavaScript, keeps what people typed when the connection drops, and refreshes the page's data after it succeeds. Each form sends a hidden `form` field with its key, and actions answer through `refuse` / `answer` / `finish` in `src/lib/server/forms.ts`, so the answer reaches the right form. The demo passes a `local` action instead, which never touches the server.
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+## Deploying
 
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+`npm run deploy` builds with `@sveltejs/adapter-cloudflare` and publishes with Wrangler. Wrangler needs Node 22.19 or newer.

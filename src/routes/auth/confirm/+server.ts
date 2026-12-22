@@ -1,0 +1,25 @@
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { redirect } from "@sveltejs/kit";
+import { safeNext } from "#lib/text.ts";
+import type { RequestHandler } from "./$types";
+
+/** Our email templates pass on the whole address we gave Supabase. The page to open is the `next` inside it. */
+function landing(value: string | null, type: EmailOtpType | null) {
+  const next = value && URL.canParse(value) ? new URL(value).searchParams.get("next") : value;
+  return safeNext(next, type === "recovery" ? "/reset-password" : undefined);
+}
+
+/** Where links in Supabase emails land. Handles both of the formats it can send. */
+export const GET: RequestHandler = async ({ url, locals }) => {
+  const params = url.searchParams;
+  const code = params.get("code");
+  const tokenHash = params.get("token_hash");
+  const type = params.get("type") as EmailOtpType | null;
+  const next = landing(params.get("next"), type);
+
+  let ok = false;
+  if (code) ok = !(await locals.supabase.auth.exchangeCodeForSession(code)).error;
+  else if (tokenHash && type) ok = !(await locals.supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
+
+  redirect(303, ok ? next : "/login?problem=link");
+};
