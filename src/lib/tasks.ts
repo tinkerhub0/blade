@@ -1,8 +1,6 @@
-import type { ActionCardProps } from "@/components/action-card";
-import type { NavLink } from "@/components/side-nav";
-import type { Member, Org, Receipt } from "./data";
-import { rupees } from "./money";
-import { count, firstName, list, shortDate, withNext } from "./text";
+import { rupees } from "#lib/money.ts";
+import { count, firstName, list, shortDate, withNext } from "#lib/text.ts";
+import type { ActionCardProps, Member, NavLink, Org, Receipt } from "#lib/types.ts";
 
 export type Owed = { userId: string; name: string; total: number; receipts: Receipt[] };
 

@@ -40,3 +40,6 @@ export function safeNext(value: unknown, fallback = "/dashboard") {
 
 /** A page that sends people on to `next` when they're done there. */
 export const withNext = (path: string, next: string) => `${path}?next=${encodeURIComponent(next)}`;
+
+/** Svelte trims spaces at the edges of an element or block, so a separator that starts with one goes in an expression. */
+export const dot = " · ";
