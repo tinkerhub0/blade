@@ -44,7 +44,7 @@ Emails sent locally show up at http://127.0.0.1:55324. Email confirmation is off
 4. Connect your own email service (SMTP) under **Authentication > Emails**. Supabase's built-in one only delivers to members of your Supabase team, so nobody else could confirm an account or reset a password.
 5. Under **Authentication > Email Templates**, paste `supabase/templates/confirmation.html` into **Confirm signup** and `supabase/templates/recovery.html` into **Reset password**. Without this, those links only work in the browser that asked for them. Free projects can only change these once SMTP is connected.
 6. Under **Authentication > Rate Limits**, raise sign-ups and sign-ins to 300 and token refreshes to 600. Blade's server signs everyone in from one address, so the default of 30 every 5 minutes is shared by all your visitors.
-7. Copy `.env.example` to `.env.production.local` and fill in the hosted project's URL and publishable key. Production builds use this file instead of `.env.local`.
+7. Copy `.env.example` to `.env.production.local` and fill in the hosted project's URL and publishable key. `npm run deploy` builds with this file. `npm run build` and `npm run preview` still use `.env.local` when there is one.
 8. Publish to Cloudflare. The address is set in `wrangler.jsonc`.
 
    ```bash

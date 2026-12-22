@@ -15,4 +15,6 @@ Every form uses the `Form` class in `src/lib/forms.svelte.ts`: it works without 
 
 ## Deploying
 
-`npm run deploy` builds with `@sveltejs/adapter-cloudflare` and publishes with Wrangler. Wrangler needs Node 22.19 or newer.
+`npm run deploy` runs `scripts/deploy.mjs`, which builds with `@sveltejs/adapter-cloudflare` and publishes with Wrangler. Wrangler needs Node 22.19 or newer.
+
+A plain `vite build` uses `.env.local` over `.env.production.local`: the adapter copies `.env.local` into the environment, and Vite lets the environment win. So the deploy script passes the hosted values to the build itself, and checks the build for them before publishing. Don't deploy with a bare `vite build && wrangler deploy`.

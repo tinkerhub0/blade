@@ -10,7 +10,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite build && vite preview",
-    "deploy": "node scripts/check-live-env.mjs && vite build && wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
     "prepare": "svelte-kit sync || echo ''",
     "lint": "eslint .",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
