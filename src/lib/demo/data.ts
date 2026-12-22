@@ -1,9 +1,6 @@
-import type { Donation } from "@/app/o/[slug]/donations-to-confirm";
-import type { Details } from "@/app/o/[slug]/payouts/payout-card";
-import type { SentPayout } from "@/components/sent-payouts";
-import type { LedgerEntry, Member, Org, Receipt } from "@/lib/data";
-import { groupOwed } from "@/lib/tasks";
-import { today } from "@/lib/text";
+import { groupOwed } from "#lib/tasks.ts";
+import { today } from "#lib/text.ts";
+import type { Donation, LedgerEntry, Member, Org, PaymentDetails as Details, Receipt, SentPayout } from "#lib/types.ts";
 
 /**
  * A made-up org that lives in the browser. Nothing in here reaches the database: these are plain
@@ -108,7 +105,7 @@ function blank(id: string, user: string, title: string, amount: number, at: stri
 
 // ---- Reading
 
-const sum = <T,>(items: T[], amount: (item: T) => number) => items.reduce((total, item) => total + amount(item), 0);
+const sum = <T>(items: T[], amount: (item: T) => number) => items.reduce((total, item) => total + amount(item), 0);
 const approved = (state: State) => state.receipts.filter((receipt) => receipt.status === "approved");
 export const pendingReceipts = (state: State) => state.receipts.filter((receipt) => receipt.status === "pending");
 export const pendingDonations = (state: State) => state.donations.filter((donation) => donation.status === "pending");
